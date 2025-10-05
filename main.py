@@ -1,4 +1,4 @@
-from bpp import BinPackingProblem
+from bin_packing_problem import BinPackingProblem
 
 def main():
     input_data = {
