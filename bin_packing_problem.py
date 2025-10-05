@@ -1,0 +1,71 @@
+import random
+from typing import List, Dict
+
+
+class BinPackingProblem:
+    def __init__(self, kapasitas_kontainer: int, barang: List[Dict]):
+        
+        self.kapasitas_kontainer = kapasitas_kontainer
+        self.barang_dict = {item['id']: item['ukuran'] for item in barang}
+        
+    def calculate_h(self, state: List[List[str]]) -> float:
+        total_wasted_space = 0
+        
+        for container in state:
+            if container:
+                container_load = sum(self.barang_dict[item_id] for item_id in container)
+                
+                if container_load > self.kapasitas_kontainer:
+                    return float('inf')
+                
+                wasted_space = self.kapasitas_kontainer - container_load
+                total_wasted_space += wasted_space
+        
+        return total_wasted_space
+    
+    def is_valid_state(self, state: List[List[str]]) -> bool:
+        for container in state:
+            container_load = sum(self.barang_dict[item_id] for item_id in container)
+            if container_load > self.kapasitas_kontainer:
+                return False
+        return True
+    
+    def first_fit_initialization(self) -> List[List[str]]:
+        containers = []
+        
+        for item_id, item_size in self.barang_dict.items():
+            placed = False
+            
+            for container in containers:
+                current_load = sum(self.barang_dict[existing_id] for existing_id in container)
+                if current_load + item_size <= self.kapasitas_kontainer:
+                    container.append(item_id)
+                    placed = True
+                    break
+            
+            if not placed:
+                containers.append([item_id])
+        
+        return containers
+    
+    def random_initialization(self) -> List[List[str]]:
+        items = list(self.barang_dict.keys())
+        random.shuffle(items)
+        
+        containers = []
+        for item_id in items:
+            item_size = self.barang_dict[item_id]
+            placed = False
+            
+            random.shuffle(containers)
+            for container in containers:
+                current_load = sum(self.barang_dict[existing_id] for existing_id in container)
+                if current_load + item_size <= self.kapasitas_kontainer:
+                    container.append(item_id)
+                    placed = True
+                    break
+            
+            if not placed:
+                containers.append([item_id])
+        
+        return containers
