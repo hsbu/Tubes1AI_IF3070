@@ -28,7 +28,7 @@ class BinPackingProblem:
         
         h_value = overload_penalty + container_count_penalty + wasted_space
         
-        return h_value # Semakin kecil h_value, semakin bagus
+        return h_value
     
     def is_valid_state(self, state: List[List[str]]) -> bool:
         for container in state:
