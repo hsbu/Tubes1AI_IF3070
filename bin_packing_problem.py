@@ -1,27 +1,34 @@
 import random
 from typing import List, Dict
 
-
 class BinPackingProblem:
     def __init__(self, kapasitas_kontainer: int, barang: List[Dict]):
         
         self.kapasitas_kontainer = kapasitas_kontainer
         self.barang_dict = {item['id']: item['ukuran'] for item in barang}
         
-    def calculate_h(self, state: List[List[str]]) -> float:
-        total_wasted_space = 0
+    def objective_function(self, state: List[List[str]]) -> float:
+        overloaded_containers_count = 0
+        
+        wasted_space = 0
+        
+        num_containers = len(state)
         
         for container in state:
             if container:
                 container_load = sum(self.barang_dict[item_id] for item_id in container)
                 
                 if container_load > self.kapasitas_kontainer:
-                    return float('inf')
-                
-                wasted_space = self.kapasitas_kontainer - container_load
-                total_wasted_space += wasted_space
+                    overloaded_containers_count += 1
+                else:    
+                    wasted_space += self.kapasitas_kontainer - container_load
         
-        return total_wasted_space
+        container_count_penalty = num_containers * 100
+        overload_penalty = overloaded_containers_count * 10000
+        
+        h_value = overload_penalty + container_count_penalty + wasted_space
+        
+        return h_value # Semakin kecil h_value, semakin bagus
     
     def is_valid_state(self, state: List[List[str]]) -> bool:
         for container in state:
