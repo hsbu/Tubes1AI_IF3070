@@ -1,5 +1,6 @@
 from bin_packing_problem import BinPackingProblem
 from Genetic_algorithm import GeneticAlgorithm
+from simulated_annealing import SimulatedAnnealing
 
 def main():
     input_data = {
@@ -30,6 +31,18 @@ def main():
     print(f"\nH-value: {h_value}")
     print(f"Fitness: {fitness}")
     print(f"Jumlah kontainer: {len(best_solution)}")
+
+    sa = SimulatedAnnealing(problem, max_iterations=1000, cooling_rate=0.995)
+    
+    best_solution_sa = sa.run()
+
+    print("\nSolusi terbaik:")
+    for i, container in enumerate(best_solution_sa):
+        print(f"  Kontainer {i+1}: {container}")
+
+    h_value_sa = problem.objective_function(best_solution_sa)
+    print(f"\nH-value (Biaya): {h_value_sa}")
+    print(f"Jumlah kontainer: {len(best_solution_sa)}")
 
 if __name__ == "__main__":
     main()
