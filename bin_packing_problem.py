@@ -11,6 +11,7 @@ class BinPackingProblem:
         overloaded_containers_count = 0
         
         wasted_space = 0
+        reward = 0
         
         num_containers = len(state)
         
@@ -22,21 +23,16 @@ class BinPackingProblem:
                     overloaded_containers_count += 1
                 else:    
                     wasted_space += self.kapasitas_kontainer - container_load
+                    density_ratio = (wasted_space / self.kapasitas_kontainer)**2
+                    reward += density_ratio 
         
         container_count_penalty = num_containers * 100
         overload_penalty = overloaded_containers_count * 10000
         
-        h_value = overload_penalty + container_count_penalty + wasted_space
+        h_value = overload_penalty + container_count_penalty - reward
         
         return h_value
-    
-    def is_valid_state(self, state: List[List[str]]) -> bool:
-        for container in state:
-            container_load = sum(self.barang_dict[item_id] for item_id in container)
-            if container_load > self.kapasitas_kontainer:
-                return False
-        return True
-    
+        
     def first_fit_initialization(self) -> List[List[str]]:
         containers = []
         

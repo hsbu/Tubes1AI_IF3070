@@ -7,10 +7,9 @@ def main():
     input_data = {
         "kapasitas_kontainer": 100,
         "barang": [
-            {"id": "BRG001", "ukuran": 150},  # Lebih besar dari kapasitas!
-            {"id": "BRG002", "ukuran": 120},  # Lebih besar dari kapasitas!
-            {"id": "BRG003", "ukuran": 30},
-            {"id": "BRG004", "ukuran": 40}
+            {"id": "BRG001", "ukuran": 50},
+            {"id": "BRG002", "ukuran": 40},
+            {"id": "BRG003", "ukuran": 15}
         ]
     }
     

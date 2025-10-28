@@ -31,16 +31,15 @@ class HillClimbing:
             better_neighbors = 0
 
             for state in neighbors:
-                if self.problem.is_valid_state(state):
-                    valid_neighbors += 1
-                    value = self.problem.objective_function(state)
+                valid_neighbors += 1
+                value = self.problem.objective_function(state)
 
-                    if value < best_value:
-                        best_value = value
-                        best_state = state
+                if value < best_value:
+                    best_value = value
+                    best_state = state
                     
-                    if value < cur_objective:
-                        better_neighbors += 1
+                if value < cur_objective:
+                    better_neighbors += 1
             
             print(f"Valid neighbors: {valid_neighbors}")
             print(f"Better neighbors: {better_neighbors}")
