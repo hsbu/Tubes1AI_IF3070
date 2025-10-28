@@ -17,10 +17,9 @@ def main():
     }
     
     problem = BinPackingProblem(input_data["kapasitas_kontainer"], input_data["barang"])
-    hc = HillClimbing(problem)
-    a = hc.get_successor(problem.first_fit_initialization())
-    print(a)
-    for i in range(len(a)):
-        print(problem.objective_function(a[i]))
+    
+    hill_climbing = HillClimbing(problem)
+    hill_climbing.run()
+
 if __name__ == "__main__":
     main()

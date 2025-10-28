@@ -1,6 +1,8 @@
 import random
 from typing import List, Dict
 
+from sklearn import neighbors
+
 class BinPackingProblem:
     def __init__(self, kapasitas_kontainer: int, barang: List[Dict]):
         
@@ -76,3 +78,25 @@ class BinPackingProblem:
                 containers.append([item_id])
         
         return containers
+    
+    def get_neighbors(self, state: List[List[str]]) -> List[List[List[str]]]:
+        neighbors = []
+        for i in range(len(state)):
+            for j in range(len(state[i])):
+                for k in range(len(state)):
+                    if i != k:
+                        new_state = self.swap(state, i, j, k)
+                        neighbors.append(new_state)
+        return neighbors
+
+    def swap(self, state: List[List[str]], a: int, item_idx: int, b: int) -> List[List[str]]:
+        new_state = []
+        for container in state:
+            new_state.append(container.copy())
+        item = new_state[a].pop(item_idx)
+        new_state[b].append(item)
+        new_state = [container for container in new_state if container]
+        return new_state
+
+        
+    
