@@ -1,4 +1,5 @@
 from typing import List, Dict
+import random
 import time
 import matplotlib.pyplot as plt
 from bin_packing_problem import BinPackingProblem
@@ -7,18 +8,18 @@ class HillClimbing:
     def __init__(self, prob : BinPackingProblem):
         self.problem = prob
 
-    def steepest_ascent(self, problem: BinPackingProblem):
+    def steepest_ascent(self):
         start_time = time.time()
-        cur_state = problem.random_initialization()
+        cur_state = self.problem.random_initialization()
         initial_state = cur_state.copy()
-        initial_state_objective = problem.objective_function(initial_state)
-        cur_objective = problem.objective_function(cur_state)
+        initial_state_objective = self.problem.objective_function(initial_state)
+        cur_objective = self.problem.objective_function(cur_state)
         objective_history = [cur_objective]
         iterations = 0
 
         while True:
             iterations += 1
-            neighbors = problem.get_neighbors(cur_state)
+            neighbors = self.get_all_neighbors(cur_state)
 
             print(f"\n--- Iteration {iterations} ---")
             print(f"Generated {len(neighbors)} neighbors")
@@ -30,9 +31,9 @@ class HillClimbing:
             better_neighbors = 0
 
             for state in neighbors:
-                if problem.is_valid_state(state):
+                if self.problem.is_valid_state(state):
                     valid_neighbors += 1
-                    value = problem.objective_function(state)
+                    value = self.problem.objective_function(state)
 
                     if value < best_value:
                         best_value = value
@@ -53,8 +54,35 @@ class HillClimbing:
                 break
         duration = time.time() - start_time
 
-        return initial_state, initial_state_objective, cur_state, cur_objective, iterations, duration, objective_history
-
+        return cur_state
+    
+    def get_all_neighbors(self, state: List[List[str]]) -> List[List[List[str]]]:
+        neighbors = []
+        
+        for container_from_idx, container in enumerate(state):
+            if not container:
+                continue
+                
+            for item_idx, item_id in enumerate(container):
+                # Move to existing containers
+                for container_to_idx in range(len(state)):
+                    if container_from_idx == container_to_idx:
+                        continue
+                    
+                    new_state = [list(c) for c in state]
+                    item = new_state[container_from_idx].pop(item_idx)
+                    new_state[container_to_idx].append(item)
+                    new_state = [c for c in new_state if c]
+                    neighbors.append(new_state)
+                
+                # Move to new container
+                new_state = [list(c) for c in state]
+                item = new_state[container_from_idx].pop(item_idx)
+                new_state.append([item])
+                new_state = [c for c in new_state if c]
+                neighbors.append(new_state)
+        
+        return neighbors
 
     def run(self):
         for trial in range(10):
