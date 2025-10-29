@@ -1,13 +1,25 @@
 {
   "capacity": 100,
   "items": [
-    {"id": "BRG001", "ukuran": 25},
-    {"id": "BRG002", "ukuran": 35},
-    {"id": "BRG003", "ukuran": 25},
-    {"id": "BRG004", "ukuran": 12},
-    {"id": "BRG005", "ukuran": 25},
-    {"id": "BRG006", "ukuran": 61},
-    {"id": "BRG007", "ukuran": 70},
-    {"id": "BRG008", "ukuran": 25}
+    { "id": "BRG001", "ukuran": 40 },
+    { "id": "BRG002", "ukuran": 55 },
+    { "id": "BRG003", "ukuran": 25 },
+    { "id": "BRG004", "ukuran": 60 },
+    { "id": "BRG005", "ukuran": 30 },
+    { "id": "BRG006", "ukuran": 45 },
+    { "id": "BRG007", "ukuran": 50 },
+    { "id": "BRG008", "ukuran": 35 },
+    { "id": "BRG009", "ukuran": 20 },
+    { "id": "BRG010", "ukuran": 15 },
+    { "id": "BRG011", "ukuran": 42 },
+    { "id": "BRG012", "ukuran": 38 },
+    { "id": "BRG013", "ukuran": 28 },
+    { "id": "BRG014", "ukuran": 33 },
+    { "id": "BRG015", "ukuran": 47 },
+    { "id": "BRG016", "ukuran": 52 },
+    { "id": "BRG017", "ukuran": 18 },
+    { "id": "BRG018", "ukuran": 22 },
+    { "id": "BRG019", "ukuran": 37 },
+    { "id": "BRG020", "ukuran": 44 }
   ]
 }

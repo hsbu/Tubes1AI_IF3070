@@ -3,7 +3,7 @@ from flask import Flask, render_template, request, jsonify
 from src.algorithms.bin_packing_problem import BinPackingProblem
 from src.algorithms.simulated_annealing import SimulatedAnnealing
 from src.algorithms.Genetic_algorithm import GeneticAlgorithm
-from src.algorithms.steepest_ascent import HillClimbing
+from src.algorithms.Hill_climbing import HillClimbing
 
 app = Flask(__name__)
 

@@ -3,15 +3,21 @@ from typing import List
 from .bin_packing_problem import BinPackingProblem
 
 class GeneticAlgorithm:
-    def __init__(self, problem: BinPackingProblem, population_size: int = 10, generations: int = 100):
+    def __init__(self, problem: BinPackingProblem, population_size: int, generations: int):
+        if not isinstance(population_size, int) or population_size <= 0:
+            raise ValueError("population_size harus int > 0")
+        if not isinstance(generations, int) or generations <= 0:
+            raise ValueError("generations harus int > 0")
+        
         self.problem = problem
         self.population_size = population_size
         self.generations = generations
-        self.mutation_rate = 0.8
-        self.crossover_rate = 0.01
-        self.elite_size = 1  
-        
-        
+
+        self.mutation_rate = 0.01
+        self.crossover_rate = 0.8
+        self.elite_size = 1
+        self.tournament_size = 3  
+
     # Fitness = 1 / (1 + h_value)
     def calculate_fitness(self, h_value: float) -> float:
         return 1 / (1 + h_value)
@@ -24,7 +30,7 @@ class GeneticAlgorithm:
     def generate_initial_population(self) -> List[List[int]]:
         population = []
         for _ in range(self.population_size):
-            state = self.problem.first_fit_initialization()
+            state = self.problem.random_initialization()
             assignment = self.state_to_assignment(state)
             population.append(assignment)
         return population
@@ -47,20 +53,14 @@ class GeneticAlgorithm:
             bins[bin_id].append(item_ids[i])
         return list(bins.values())
 
+    def _tournament_select_one(self, population: List[List[int]]) -> List[int]:
+        k = min(self.tournament_size, len(population))
+        contenders = random.sample(population, k)
+        best = max(contenders, key=self.fitness)
+        return best.copy()
+
     def select(self, population: List[List[int]]) -> List[List[int]]:
-        fitness_values = [self.fitness(ind) for ind in population]
-        total_fitness = sum(fitness_values)
-        probabilities = [f / total_fitness for f in fitness_values] if total_fitness > 0 else [1.0/len(population)]*len(population)
-        selected = []
-        for _ in range(self.population_size):
-            r = random.random()
-            cumulative = 0
-            for ind, prob in zip(population, probabilities):
-                cumulative += prob
-                if r <= cumulative:
-                    selected.append(ind.copy())
-                    break
-        return selected
+        return [self._tournament_select_one(population) for _ in range(self.population_size)]
 
     def get_elites(self, population: List[List[int]], k: int) -> List[List[int]]:
         k = max(0, min(k, len(population)))

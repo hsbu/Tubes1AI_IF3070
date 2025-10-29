@@ -22,8 +22,8 @@ class BinPackingProblem:
                 if container_load > self.kapasitas_kontainer:
                     overloaded_containers_count += 1
                 else:     
-                    wasted_space = self.kapasitas_kontainer - container_load
-                    density_ratio = (wasted_space / self.kapasitas_kontainer)**2
+                    self.kapasitas_kontainer - container_load
+                    density_ratio = (min(1,(container_load / self.kapasitas_kontainer))**2)
                     reward += density_ratio 
         
         container_count_penalty = num_containers * 100
