@@ -591,9 +591,9 @@ button:hover {
 }
 
 .method-btn {
-  margin-bottom: 0.9rem; /* jarak antar tombol */
+  margin-bottom: 0.9rem; 
 }
 
 .method-btn:last-child {
-  margin-bottom: 0; /* hilangkan margin di tombol terakhir */
+  margin-bottom: 0; 
 }
