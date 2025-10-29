@@ -26,6 +26,7 @@ class SimulatedAnnealing:
         import time
         start_time = time.time()
         
+        # Inisialisasi State Awal
         if initial_state is None:
             self.current_solution = self.problem.random_initialization()
         else:
@@ -54,7 +55,10 @@ class SimulatedAnnealing:
 
         print("Memulai iterasi")
         for i in range(self.max_iterations):
-            neighbor_solution = self.get_neighbor_state(self.current_solution)
+            neighbors = self.get_all_neighbors(self.current_solution)
+            if not neighbors:
+                continue
+            neighbor_solution = random.choice(neighbors)
             neighbor_cost = self.problem.objective_function(neighbor_solution)
             
             cost_diff = neighbor_cost - self.current_cost
@@ -88,25 +92,31 @@ class SimulatedAnnealing:
         print(f"Stuck Count (Local Optima): {self.stuck_count}")
         return self.best_solution, objective_history, duration, temperature_history, self.stuck_count
 
-    def get_neighbor_state(self, state: List[List[str]]) -> List[List[str]]:
-        new_state = [list(container) for container in state]
-        non_empty_indices = [i for i, c in enumerate(new_state) if c]
+    def get_all_neighbors(self, state: List[List[str]]) -> List[List[List[str]]]:
+        neighbors = []
         
-        if not non_empty_indices:
-            return new_state
-
-        container_from_idx = random.choice(non_empty_indices)
-        item_idx = random.randrange(len(new_state[container_from_idx]))
-        item_to_move = new_state[container_from_idx].pop(item_idx)
-
-        if random.random() < 0.2 and len(new_state) < len(self.problem.barang_dict):
-            new_state.append([item_to_move])
-        else:
-            container_to_idx = random.randrange(len(new_state))
-            new_state[container_to_idx].append(item_to_move)
-
-        final_state = [c for c in new_state if c]
-        return final_state
+        for container_from_idx, container in enumerate(state):
+            if not container:
+                continue
+                
+            for item_idx, item_id in enumerate(container):
+                for container_to_idx in range(len(state)):
+                    if container_from_idx == container_to_idx:
+                        continue
+                    
+                    new_state = [list(c) for c in state]
+                    item = new_state[container_from_idx].pop(item_idx)
+                    new_state[container_to_idx].append(item)
+                    new_state = [c for c in new_state if c]
+                    neighbors.append(new_state)
+                
+                new_state = [list(c) for c in state]
+                item = new_state[container_from_idx].pop(item_idx)
+                new_state.append([item])
+                new_state = [c for c in new_state if c]
+                neighbors.append(new_state)
+        
+        return neighbors
 
     def calculate_initial_temperature(self, 
                                        initial_state: List[List[str]], 
@@ -121,7 +131,10 @@ class SimulatedAnnealing:
         current_cost = self.problem.objective_function(current_state)
         
         while len(positive_delta_e) < sample_size:
-            neighbor_state = self.get_neighbor_state(current_state)
+            neighbors = self.get_all_neighbors(current_state)
+            if not neighbors:
+                break
+            neighbor_state = random.choice(neighbors)
             neighbor_cost = self.problem.objective_function(neighbor_state)
             delta_e = neighbor_cost - current_cost
             
