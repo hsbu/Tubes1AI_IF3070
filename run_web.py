@@ -8,10 +8,6 @@ from src.algorithms.steepest_ascent import HillClimbing
 app = Flask(__name__)
 
 def helper_format_solution(problem, solution_list):
-    """
-    Helper untuk mengubah daftar ID item menjadi daftar yang lebih detail
-    untuk ditampilkan di HTML.
-    """
     formatted_bins = []
     if not solution_list:
         return []
