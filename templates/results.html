@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Optimasi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header-with-back">
+            <a href="{{ url_for('index') }}" class="back-button" title="Kembali ke Input">←</a>
+            <h1>Hasil Optimasi Bin Packing</h1>
+        </div>
+        
+        <div class="tab-nav">
+            <button class="tab-link active" onclick="openTab(event, 'summary')">Summary & Comparison</button>
+            <button class="tab-link" onclick="openTab(event, 'sa')">Simulated Annealing</button>
+            <button class="tab-link" onclick="openTab(event, 'ga')">Genetic Algorithm</button>
+            <button class="tab-link" onclick="openTab(event, 'hc')">Hill Climbing</button>
+        </div>
+
+        <div id="summary" class="tab-content active">
+            <h2>Statistical Comparison</h2>
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm</th>
+                        <th>Bins</th>
+                        <th>Cost</th>
+                        <th>Difference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in results.stats_list %}
+                    <tr>
+                        <td>{{ stat.name }}</td>
+                        <td>{{ stat.bins }}</td>
+                        <td>{{ stat.cost }}</td>
+                        <td>{{ stat.improvement }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h2>Initial State</h2>
+            <div class="solution-container">
+                {% for bin in results.initial %}
+                <div class="bin-box">
+                    <strong>Kontainer {{ bin.id }}</strong>
+                    <hr>
+                    <p><strong style="color: var(--accent-light);">{{ bin.total_weight }} / {{ bin.capacity }}</strong></p>
+                    <p>{{ bin.items_str }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="sa" class="tab-content">
+            <h2>Simulated Annealing</h2>
+            <div class="solution-container">
+                {% for bin in results.sa %}
+                <div class="bin-box">
+                    <strong>Container {{ bin.id }}</strong>
+                    <hr>
+                    <p><strong style="color: var(--accent-light);">{{ bin.total_weight }} / {{ bin.capacity }}</strong></p>
+                    <p>{{ bin.items_str }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="ga" class="tab-content">
+            <h2>Genetic Algorithm</h2>
+            <div class="solution-container">
+                {% for bin in results.ga %}
+                <div class="bin-box">
+                    <strong>Container {{ bin.id }}</strong>
+                    <hr>
+                    <p><strong style="color: var(--accent-light);">{{ bin.total_weight }} / {{ bin.capacity }}</strong></p>
+                    <p>{{ bin.items_str }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="hc" class="tab-content">
+            <h2>Hill Climbing</h2>
+            <div class="solution-container">
+                {% for bin in results.hc %}
+                <div class="bin-box">
+                    <strong>Container {{ bin.id }}</strong>
+                    <hr>
+                    <p><strong style="color: var(--accent-light);">{{ bin.total_weight }} / {{ bin.capacity }}</strong></p>
+                    <p>{{ bin.items_str }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+
+            tablinks = document.getElementsByClassName("tab-link");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>

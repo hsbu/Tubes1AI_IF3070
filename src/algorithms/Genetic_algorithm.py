@@ -1,6 +1,6 @@
 import random
 from typing import List
-from bin_packing_problem import BinPackingProblem
+from .bin_packing_problem import BinPackingProblem
 
 class GeneticAlgorithm:
     def __init__(self, problem: BinPackingProblem, population_size: int = 10, generations: int = 100):
@@ -24,7 +24,7 @@ class GeneticAlgorithm:
     def generate_initial_population(self) -> List[List[int]]:
         population = []
         for _ in range(self.population_size):
-            state = self.problem.random_initialization()
+            state = self.problem.first_fit_initialization()
             assignment = self.state_to_assignment(state)
             population.append(assignment)
         return population

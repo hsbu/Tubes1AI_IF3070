@@ -1,7 +1,7 @@
 import math
 import random
 from typing import List, Tuple
-from bin_packing_problem import BinPackingProblem 
+from .bin_packing_problem import BinPackingProblem 
 
 class SimulatedAnnealing:
     def __init__(self, 
@@ -24,7 +24,7 @@ class SimulatedAnnealing:
 
     def run(self) -> List[List[str]]:
         # Inisialisasi State Awal
-        self.current_solution = self.problem.random_initialization()
+        self.current_solution = self.problem.first_fit_initialization()
         self.current_cost = self.problem.objective_function(self.current_solution)
         self.best_solution = list(self.current_solution)
         self.best_cost = self.current_cost

@@ -2,7 +2,7 @@ from typing import List, Dict
 import random
 import time
 import matplotlib.pyplot as plt
-from bin_packing_problem import BinPackingProblem
+from .bin_packing_problem import BinPackingProblem
 
 class HillClimbing:
     def __init__(self, prob : BinPackingProblem):
@@ -10,7 +10,7 @@ class HillClimbing:
 
     def steepest_ascent(self):
         start_time = time.time()
-        cur_state = self.problem.random_initialization()
+        cur_state = self.problem.first_fit_initialization()
         initial_state = cur_state.copy()
         initial_state_objective = self.problem.objective_function(initial_state)
         cur_objective = self.problem.objective_function(cur_state)

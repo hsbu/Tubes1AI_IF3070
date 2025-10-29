@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bin Packing Solver</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Bin Packing Solver</h1>
+        <p>Optimize bin packing using local search algorithm.</p>
+
+        {% if error %}
+            <div class="error-box">
+                <p>{{ error }}</p>
+            </div>
+        {% endif %}
+
+        <form action="{{ url_for('run_algorithms') }}" method="POST" id="problem-form">
+            
+            <div class="form-layout">
+                <div class="form-column">
+                    <div class="form-section">
+                        <h3>Load Data</h3>
+                        
+                        <div class="data-info">
+                            <div class="info-item">
+                                <span class="info-label">Accepted Format</span>
+                                <span class="info-value">JSON</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Arguments</span>
+                                <span class="info-value">Capacity, Items</span>
+                            </div>
+                        </div>
+
+                        <div class="format-spec">
+                            <p class="spec-title">Format JSON:</p>
+                            <code class="spec-code">{"capacity": 100, "items": {"A": 25}}</code>
+                        </div>
+
+                        <div class="button-group-vertical button-group-compact">
+                            <label for="file-input" class="button button-default button-compact">Browse File JSON</label>
+                            <input type="file" id="file-input" accept=".json" style="display: none;">
+                            <button type="button" id="load-sample" class="button button-default button-compact">Load Sample</button>
+                        </div>
+                        
+                        <small>JSON file must contain "capacity" (int) and "items" (List or Dict).</small>
+                    </div>
+                </div>
+
+                <div class="form-column">
+                    <div class="form-section">
+                        <h3>Manual Input</h3>
+                        <label for="capacity">Container Capacity:</label>
+                        <input type="number" id="capacity" name="capacity" placeholder="e.g., 100" required>
+                        
+                        <label for="items_json" style="margin-top: 1.5rem;">Items (JSON format: <code>{"A": 25, "B": 35}</code>):</label>
+                        <textarea id="items_json" name="items_json" placeholder='e.g., {"BRG001": 25, "BRG002": 35, "BRG003": 25}' required></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section form-submit">
+                <button type="submit" class="button button-primary button-large">Optimize Solution</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function formatItemsToDict(itemsData) {
+            if (Array.isArray(itemsData)) {
+                let itemsDict = {};
+                for (const item of itemsData) {
+                    itemsDict[item.id] = item.ukuran;
+                }
+                return itemsDict;
+            } else if (typeof itemsData === 'object' && itemsData !== null) {
+                return itemsData;
+            }
+            throw new Error("Format 'items' di JSON tidak dikenali.");
+        }
+
+        document.getElementById('file-input').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const itemsDict = formatItemsToDict(data.items);
+                    
+                    document.getElementById('capacity').value = data.capacity;
+                    document.getElementById('items_json').value = JSON.stringify(itemsDict, null, 2);
+                } catch (err) {
+                    alert('Gagal membaca file JSON: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        document.getElementById('load-sample').addEventListener('click', function() {
+            fetch("{{ url_for('load_sample') }}")
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) throw new Error(data.error);
+                    
+                    const itemsDict = formatItemsToDict(data.items);
+                    document.getElementById('capacity').value = data.capacity;
+                    document.getElementById('items_json').value = JSON.stringify(itemsDict, null, 2);
+                })
+                .catch(err => {
+                    alert('Gagal memuat data sampel: ' + err.message);
+                });
+        });
+    </script>
+</body>
+</html>

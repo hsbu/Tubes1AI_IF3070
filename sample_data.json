@@ -1,0 +1,13 @@
+{
+  "capacity": 100,
+  "items": [
+    {"id": "BRG001", "ukuran": 25},
+    {"id": "BRG002", "ukuran": 35},
+    {"id": "BRG003", "ukuran": 25},
+    {"id": "BRG004", "ukuran": 12},
+    {"id": "BRG005", "ukuran": 25},
+    {"id": "BRG006", "ukuran": 61},
+    {"id": "BRG007", "ukuran": 70},
+    {"id": "BRG008", "ukuran": 25}
+  ]
+}
