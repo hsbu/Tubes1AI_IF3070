@@ -7,16 +7,21 @@ def main():
     input_data = {
         "kapasitas_kontainer": 100,
         "barang": [
-            {"id": "BRG001", "ukuran": 50},
-            {"id": "BRG002", "ukuran": 40},
-            {"id": "BRG003", "ukuran": 15}
+            {"id": "BRG001", "ukuran": 25},
+            {"id": "BRG002", "ukuran": 25},
+            {"id": "BRG003", "ukuran": 25},
+            {"id": "BRG004", "ukuran": 25},
+            {"id": "BRG005", "ukuran": 25},
+            {"id": "BRG006", "ukuran": 25},
+            {"id": "BRG007", "ukuran": 25},
+            {"id": "BRG008", "ukuran": 25}
         ]
     }
     
     problem = BinPackingProblem(input_data["kapasitas_kontainer"], input_data["barang"])
     
     # Genetic Algorithm
-    ga = GeneticAlgorithm(problem, population_size=4, generations=100, mutation_rate=0.1, crossover_rate=0.8)
+    ga = GeneticAlgorithm(problem, population_size=10, generations=100)
     best_solution = ga.run()
     
     # hasil Genetic Algorithm

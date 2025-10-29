@@ -3,12 +3,12 @@ from typing import List
 from bin_packing_problem import BinPackingProblem
 
 class GeneticAlgorithm:
-    def __init__(self, problem: BinPackingProblem, population_size: int = 4, generations: int = 100, mutation_rate: float = 0.1, crossover_rate: float = 0.8):
+    def __init__(self, problem: BinPackingProblem, population_size: int = 4, generations: int = 100):
         self.problem = problem
         self.population_size = population_size
         self.generations = generations
-        self.mutation_rate = mutation_rate
-        self.crossover_rate = crossover_rate
+        self.mutation_rate = 0.8
+        self.crossover_rate = 0.6
 
     # Fitness = 1 / (1 + h_value)
     def calculate_fitness(self, h_value: float) -> float:
@@ -68,10 +68,29 @@ class GeneticAlgorithm:
         return child
 
     def mutate(self, individual: List[int]) -> List[int]:
-        if random.random() < self.mutation_rate:
-            idx = random.randint(0, len(individual) - 1)
-            individual[idx] = random.randint(0, len(individual) - 1)
-        return individual
+        if random.random() >= self.mutation_rate:
+            return individual
+
+        child = individual.copy()
+        op = random.choice(["move", "swap"])
+
+        if op == "move":
+            i = random.randrange(len(child))
+            existing_bins = set(child)
+            if len(existing_bins) == 0:
+                return child
+            new_bin_candidates = list(existing_bins) + [max(existing_bins) + 1]
+            target_bin = random.choice(new_bin_candidates)
+            child[i] = target_bin
+            return child
+
+        else: 
+            if len(child) < 2:
+                return child
+            i, j = random.sample(range(len(child)), 2)
+            child[i], child[j] = child[j], child[i]
+            return child
+
 
     def run(self) -> List[List[str]]:
         population = self.generate_initial_population()
