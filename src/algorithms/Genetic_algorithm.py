@@ -94,8 +94,10 @@ class GeneticAlgorithm:
             child[i], child[j] = child[j], child[i]
             return child
 
-    def run(self) -> List[List[str]]:
+    def run(self) -> tuple[List[List[str]], List[float]]:
         population = self.generate_initial_population()
+        objective_history = []
+        
         for generation in range(self.generations):
             elites = self.get_elites(population, self.elite_size)
 
@@ -118,10 +120,14 @@ class GeneticAlgorithm:
 
             population = elites + new_population
 
+            best = max(population, key=self.fitness)
+            best_state = self.assignment_to_state(best)
+            best_objective = self.problem.objective_function(best_state)
+            objective_history.append(best_objective)
+            
             if generation % 10 == 0 or generation == self.generations - 1:
-                best = max(population, key=self.fitness)
-                print(f"Generation {generation}: Best fitness = {self.fitness(best):.6f}, Bins = {len(self.assignment_to_state(best))}")
+                print(f"Generation {generation}: Best fitness = {self.fitness(best):.6f}, Bins = {len(best_state)}")
 
         best = max(population, key=self.fitness)
         best_state = self.assignment_to_state(best)
-        return best_state
+        return best_state, objective_history

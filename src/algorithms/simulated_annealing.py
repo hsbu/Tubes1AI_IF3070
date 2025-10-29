@@ -22,14 +22,14 @@ class SimulatedAnnealing:
         self.acceptance_probabilities: List[Tuple[int, float]] = []  # Plot dengan format (iteration, e^(-ΔE/T))
         self.stuck_count: int = 0  # Frekuensi stuck di local optima
 
-    def run(self) -> List[List[str]]:
-        # Inisialisasi State Awal
+    def run(self) -> tuple[List[List[str]], List[float]]:
         self.current_solution = self.problem.random_initialization()
         self.current_cost = self.problem.objective_function(self.current_solution)
         self.best_solution = list(self.current_solution)
         self.best_cost = self.current_cost
         
-        # Hitung Temperatur Awal
+        objective_history = [self.current_cost]
+        
         print("\nMemulai Simulated Annealing")
         self.initial_temperature = self.calculate_initial_temperature(
             initial_state=self.current_solution,
@@ -40,11 +40,9 @@ class SimulatedAnnealing:
         
         current_temp = self.initial_temperature
         
-        # Reset tracking metrics
         self.acceptance_probabilities = []
         self.stuck_count = 0
 
-        # Loop Annealing
         print("Memulai iterasi")
         for i in range(self.max_iterations):
             neighbor_solution = self.get_neighbor_state(self.current_solution)
@@ -69,14 +67,14 @@ class SimulatedAnnealing:
                 self.best_solution = list(self.current_solution)
                 self.best_cost = self.current_cost
             
+            objective_history.append(self.best_cost)
             current_temp = current_temp * self.cooling_rate
             
-            # Print tiap 100 solusi
             if i % 100 == 0:
                 print(f"    Iter {i}: T={current_temp:.2f}, Cost={self.current_cost:.2f}, Best={self.best_cost:.2f}")
 
         print(f"\nSimulated Annealing Selesai, Best Cost: {self.best_cost:.2f}")
-        return self.best_solution
+        return self.best_solution, objective_history
 
     def get_neighbor_state(self, state: List[List[str]]) -> List[List[str]]:
         new_state = [list(container) for container in state]

@@ -10,14 +10,17 @@
     <div class="container">
         <div class="header-with-back">
             <a href="{{ url_for('index') }}" class="back-button" title="Kembali ke Input">←</a>
-            <h1>Hasil Optimasi Bin Packing</h1>
+            <h1>Optimized Bin Packing Results</h1>
         </div>
         
         <div class="tab-nav">
             <button class="tab-link active" onclick="openTab(event, 'summary')">Summary & Comparison</button>
             <button class="tab-link" onclick="openTab(event, 'sa')">Simulated Annealing</button>
             <button class="tab-link" onclick="openTab(event, 'ga')">Genetic Algorithm</button>
-            <button class="tab-link" onclick="openTab(event, 'hc')">Hill Climbing</button>
+            <button class="tab-link" onclick="openTab(event, 'shc')">Steepest HC</button>
+            <button class="tab-link" onclick="openTab(event, 'sdhc')">Sideways HC</button>
+            <button class="tab-link" onclick="openTab(event, 'sthc')">Stochastic HC</button>
+            <button class="tab-link" onclick="openTab(event, 'rhc')">Random Restart</button>
         </div>
 
         <div id="summary" class="tab-content active">
@@ -58,6 +61,8 @@
 
         <div id="sa" class="tab-content">
             <h2>Simulated Annealing</h2>
+            
+            <h3 style="margin-top: 30px;">Final State</h3>
             <div class="solution-container">
                 {% for bin in results.sa %}
                 <div class="bin-box">
@@ -68,10 +73,17 @@
                 </div>
                 {% endfor %}
             </div>
+            
+            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <div style="text-align: center; margin: 20px 0;">
+                <img src="{{ results.sa_plot }}" alt="SA Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            </div>
         </div>
 
         <div id="ga" class="tab-content">
             <h2>Genetic Algorithm</h2>
+            
+            <h3 style="margin-top: 30px;">Final State</h3>
             <div class="solution-container">
                 {% for bin in results.ga %}
                 <div class="bin-box">
@@ -82,12 +94,19 @@
                 </div>
                 {% endfor %}
             </div>
+            
+            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <div style="text-align: center; margin: 20px 0;">
+                <img src="{{ results.ga_plot }}" alt="GA Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            </div>
         </div>
 
-        <div id="hc" class="tab-content">
-            <h2>Hill Climbing</h2>
+        <div id="shc" class="tab-content">
+            <h2>Steepest Ascent Hill Climbing</h2>
+            
+            <h3 style="margin-top: 30px;">Final State</h3>
             <div class="solution-container">
-                {% for bin in results.hc %}
+                {% for bin in results.shc %}
                 <div class="bin-box">
                     <strong>Container {{ bin.id }}</strong>
                     <hr>
@@ -95,6 +114,74 @@
                     <p>{{ bin.items_str }}</p>
                 </div>
                 {% endfor %}
+            </div>
+            
+            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <div style="text-align: center; margin: 20px 0;">
+                <img src="{{ results.shc_plot }}" alt="Steepest HC Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            </div>
+        </div>
+
+        <div id="sdhc" class="tab-content">
+            <h2>Sideway Hill Climbing</h2>
+            
+            <h3 style="margin-top: 30px;">Final State</h3>
+            <div class="solution-container">
+                {% for bin in results.sdhc %}
+                <div class="bin-box">
+                    <strong>Container {{ bin.id }}</strong>
+                    <hr>
+                    <p><strong style="color: var(--accent-light);">{{ bin.total_weight }} / {{ bin.capacity }}</strong></p>
+                    <p>{{ bin.items_str }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <div style="text-align: center; margin: 20px 0;">
+                <img src="{{ results.sdhc_plot }}" alt="Sideways HC Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            </div>
+        </div>
+
+        <div id="sthc" class="tab-content">
+            <h2>Stochastic Hill Climbing</h2>
+            
+            <h3 style="margin-top: 30px;">Final State</h3>
+            <div class="solution-container">
+                {% for bin in results.sthc %}
+                <div class="bin-box">
+                    <strong>Container {{ bin.id }}</strong>
+                    <hr>
+                    <p><strong style="color: var(--accent-light);">{{ bin.total_weight }} / {{ bin.capacity }}</strong></p>
+                    <p>{{ bin.items_str }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <div style="text-align: center; margin: 20px 0;">
+                <img src="{{ results.sthc_plot }}" alt="Stochastic HC Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            </div>
+        </div>
+
+        <div id="rhc" class="tab-content">
+            <h2>Random Restart Hill Climbing</h2>
+            
+            <h3 style="margin-top: 30px;">Final State</h3>
+            <div class="solution-container">
+                {% for bin in results.rhc %}
+                <div class="bin-box">
+                    <strong>Container {{ bin.id }}</strong>
+                    <hr>
+                    <p><strong style="color: var(--accent-light);">{{ bin.total_weight }} / {{ bin.capacity }}</strong></p>
+                    <p>{{ bin.items_str }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <div style="text-align: center; margin: 20px 0;">
+                <img src="{{ results.rhc_plot }}" alt="Random Restart HC Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
         </div>
 

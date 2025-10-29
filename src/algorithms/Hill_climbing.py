@@ -10,7 +10,7 @@ class HillClimbing:
 
     def steepest_ascent(self):
         start_time = time.time()
-        cur_state = self.problem.first_fit_initialization()
+        cur_state = self.problem.random_initialization()
         initial_state = cur_state.copy()
         initial_state_objective = self.problem.objective_function(initial_state)
         cur_objective = self.problem.objective_function(cur_state)
@@ -21,7 +21,7 @@ class HillClimbing:
             iterations += 1
             neighbors = self.get_all_neighbors(cur_state)
 
-            print(f"\n--- Iteration {iterations} ---")
+            print(f"\n--- Iteration {iterations} stepest---")
             print(f"Generated {len(neighbors)} neighbors")
             print(f"Current objective: {cur_objective}")
 
@@ -53,8 +53,136 @@ class HillClimbing:
                 break
         duration = time.time() - start_time
 
-        return cur_state
+        return cur_state, objective_history
     
+    def sideway(self, max_sideways: int = 50):
+        start_time = time.time()
+        cur_state = [list(c) for c in self.problem.random_initialization()]
+        initial_state = [list(c) for c in cur_state]
+        cur_objective = self.problem.objective_function(cur_state)
+        objective_history = [cur_objective]
+        iterations = 0
+        sideways_used = 0  # hitung langkah "=" berturut-turut
+
+        while True:
+            iterations += 1
+            neighbors = self.get_all_neighbors(cur_state)
+
+            print(f"\n--- Iteration {iterations} sideway---")
+            print(f"Generated {len(neighbors)} neighbors")
+            print(f"Current objective: {cur_objective}")
+
+            best_state = None
+            best_value = float('inf')
+            valid_neighbors = 0
+            better_or_equal_neighbors = 0
+
+            for state in neighbors:
+                valid_neighbors += 1
+                value = self.problem.objective_function(state)
+
+                if value < best_value:
+                    best_value = value
+                    best_state = state
+
+                if value <= cur_objective:
+                    better_or_equal_neighbors += 1
+
+            print(f"Valid neighbors: {valid_neighbors}")
+            print(f"Better/Equal neighbors: {better_or_equal_neighbors}")
+            print(f"Best neighbor objective: {best_value}")
+
+            if best_state is None:
+                break
+
+            if best_value < cur_objective:
+                cur_state = best_state
+                cur_objective = best_value
+                objective_history.append(cur_objective)
+                sideways_used = 0
+            elif best_value == cur_objective and sideways_used < max_sideways:
+                cur_state = best_state
+                cur_objective = best_value
+                objective_history.append(cur_objective)
+                sideways_used += 1
+            else:
+                break
+
+        duration = time.time() - start_time
+        return cur_state, objective_history
+    
+    def stochastic(self):
+        MAX_ITERS = 1000
+        start_time = time.time()
+        cur_state = self.problem.random_initialization()
+        initial_state = [list(c) for c in cur_state]
+        cur_objective = self.problem.objective_function(cur_state)
+        objective_history = [cur_objective]
+        iterations = 0
+
+        while iterations < MAX_ITERS:
+            iterations += 1
+            neighbors = self.get_all_neighbors(cur_state)
+
+            random_neighbor = random.choice(neighbors)
+            neighbor_value = self.problem.objective_function(random_neighbor)
+
+            # hanya print untuk iterasi 1–10 dan kelipatan 100
+            if iterations <= 10 or iterations % 100 == 0:
+                print(f"\n--- Iteration {iterations} stochastic---")
+                print(f"Generated {len(neighbors)} neighbors")
+                print(f"Current objective: {cur_objective}")
+                print(f"Random neighbor objective: {neighbor_value}")
+
+            if neighbor_value < cur_objective:
+                cur_state = random_neighbor
+                cur_objective = neighbor_value
+                objective_history.append(cur_objective)
+
+        print(f"stop  iterasi tercapai: {MAX_ITERS}")
+        duration = time.time() - start_time
+        return cur_state, objective_history
+    
+    def random_restart(self, max_restarts: int = 10):
+        best_state = None
+        best_objective = float('inf')
+        best_restart_idx = None
+        best_duration = 0.0
+        tot_duration = 0.0
+        restart_done = 0
+        restart_detail = []
+        all_objective_history = []
+
+        for i in range(1, max_restarts + 1):
+            restart_done += 1
+            
+            start_time = time.time()
+            final_state, obj_history = self.steepest_ascent()
+            duration = time.time() - start_time
+
+            final_obj = self.problem.objective_function(final_state)
+
+            restart_detail.append((i, final_obj, duration))
+            tot_duration += duration
+            
+            all_objective_history.extend(obj_history)
+
+            if i == 1 or i == max_restarts or i % 2 == 0:
+                print(f"Restart {i}/{max_restarts}: objective = {final_obj:.2f}, duration = {duration:.2f}s")
+
+            if final_obj < best_objective:
+                best_objective = final_obj
+                best_state = final_state
+                best_restart_idx = i
+                best_duration = duration
+
+            if restart_done >= max_restarts:
+                break
+        
+        print(f"\nBest found at restart {best_restart_idx} with objective {best_objective:.2f}")
+        return best_state, all_objective_history
+
+        
     def get_all_neighbors(self, state: List[List[str]]) -> List[List[List[str]]]:
         neighbors = []
         
@@ -63,7 +191,6 @@ class HillClimbing:
                 continue
                 
             for item_idx, item_id in enumerate(container):
-                # Move to existing containers
                 for container_to_idx in range(len(state)):
                     if container_from_idx == container_to_idx:
                         continue
@@ -74,7 +201,6 @@ class HillClimbing:
                     new_state = [c for c in new_state if c]
                     neighbors.append(new_state)
                 
-                # Move to new container
                 new_state = [list(c) for c in state]
                 item = new_state[container_from_idx].pop(item_idx)
                 new_state.append([item])
