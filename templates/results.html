@@ -74,15 +74,24 @@
                 {% endfor %}
             </div>
             
-            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
             <div style="text-align: center; margin: 20px 0;">
-                <img src="{{ results.sa_plot }}" alt="SA Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <img src="{{ results.sa_plot }}" alt="SA Objective" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
+            
+            <h3 style="margin-top: 30px;">Temperature (e^(-ΔE/T)) vs Iteration</h3>
+            <div style="text-align: center; margin: 20px 0;">
+                <img src="{{ results.sa_temp_plot }}" alt="SA Temperature" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            </div>
+            
+            <h3 style="margin-top: 30px;">Stuck Frequency (Local Optima)</h3>
+            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.sa_stuck_count }} times</strong></p>
+            
+            <h3 style="margin-top: 30px;">Duration</h3>
+            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.sa_duration }} seconds</strong></p>
         </div>
 
         <div id="ga" class="tab-content">
-            <h2>Genetic Algorithm</h2>
-            
             <h3 style="margin-top: 30px;">Final State</h3>
             <div class="solution-container">
                 {% for bin in results.ga %}
@@ -95,10 +104,13 @@
                 {% endfor %}
             </div>
             
-            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <h3 style="margin-top: 30px;">Best and Average Objective vs Generation</h3>
             <div style="text-align: center; margin: 20px 0;">
                 <img src="{{ results.ga_plot }}" alt="GA Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
+            
+            <h3 style="margin-top: 30px;">Duration</h3>
+            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.ga_duration }} seconds</strong></p>
         </div>
 
         <div id="shc" class="tab-content">
@@ -116,10 +128,13 @@
                 {% endfor %}
             </div>
             
-            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
             <div style="text-align: center; margin: 20px 0;">
-                <img src="{{ results.shc_plot }}" alt="Steepest HC Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <img src="{{ results.shc_plot }}" alt="Steepest HC" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
+            
+            <h3 style="margin-top: 30px;">Duration</h3>
+            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.shc_duration }} seconds</strong></p>
         </div>
 
         <div id="sdhc" class="tab-content">
@@ -137,10 +152,13 @@
                 {% endfor %}
             </div>
             
-            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
             <div style="text-align: center; margin: 20px 0;">
-                <img src="{{ results.sdhc_plot }}" alt="Sideways HC Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <img src="{{ results.sdhc_plot }}" alt="Sideways HC" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
+            
+            <h3 style="margin-top: 30px;">Duration</h3>
+            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.sdhc_duration }} seconds</strong></p>
         </div>
 
         <div id="sthc" class="tab-content">
@@ -158,10 +176,13 @@
                 {% endfor %}
             </div>
             
-            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
             <div style="text-align: center; margin: 20px 0;">
-                <img src="{{ results.sthc_plot }}" alt="Stochastic HC Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <img src="{{ results.sthc_plot }}" alt="Stochastic HC" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
+            
+            <h3 style="margin-top: 30px;">Duration</h3>
+            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.sthc_duration }} seconds</strong></p>
         </div>
 
         <div id="rhc" class="tab-content">
@@ -179,10 +200,13 @@
                 {% endfor %}
             </div>
             
-            <h3 style="margin-top: 30px;">Convergence Plot</h3>
+            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
             <div style="text-align: center; margin: 20px 0;">
-                <img src="{{ results.rhc_plot }}" alt="Random Restart HC Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <img src="{{ results.rhc_plot }}" alt="Random Restart HC" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
+            
+            <h3 style="margin-top: 30px;">Duration</h3>
+            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.rhc_duration }} seconds</strong></p>
         </div>
 
     </div>

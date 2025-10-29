@@ -22,13 +22,21 @@ class SimulatedAnnealing:
         self.acceptance_probabilities: List[Tuple[int, float]] = []  # Plot dengan format (iteration, e^(-ΔE/T))
         self.stuck_count: int = 0  # Frekuensi stuck di local optima
 
-    def run(self) -> tuple[List[List[str]], List[float]]:
-        self.current_solution = self.problem.random_initialization()
+    def run(self, initial_state: List[List[str]] = None) -> tuple[List[List[str]], List[float], float, List[float], int]:
+        import time
+        start_time = time.time()
+        
+        if initial_state is None:
+            self.current_solution = self.problem.random_initialization()
+        else:
+            self.current_solution = [list(container) for container in initial_state]
+        
         self.current_cost = self.problem.objective_function(self.current_solution)
-        self.best_solution = list(self.current_solution)
+        self.best_solution = [list(container) for container in self.current_solution]
         self.best_cost = self.current_cost
         
         objective_history = [self.current_cost]
+        temperature_history = []
         
         print("\nMemulai Simulated Annealing")
         self.initial_temperature = self.calculate_initial_temperature(
@@ -39,6 +47,7 @@ class SimulatedAnnealing:
         print(f"    Temperatur Awal: {self.initial_temperature:.4f}\n")
         
         current_temp = self.initial_temperature
+        temperature_history.append(current_temp)
         
         self.acceptance_probabilities = []
         self.stuck_count = 0
@@ -69,12 +78,15 @@ class SimulatedAnnealing:
             
             objective_history.append(self.best_cost)
             current_temp = current_temp * self.cooling_rate
+            temperature_history.append(current_temp)
             
             if i % 100 == 0:
                 print(f"    Iter {i}: T={current_temp:.2f}, Cost={self.current_cost:.2f}, Best={self.best_cost:.2f}")
 
-        print(f"\nSimulated Annealing Selesai, Best Cost: {self.best_cost:.2f}")
-        return self.best_solution, objective_history
+        duration = time.time() - start_time
+        print(f"\nSimulated Annealing Selesai, Best Cost: {self.best_cost:.2f}, Duration: {duration:.2f}s")
+        print(f"Stuck Count (Local Optima): {self.stuck_count}")
+        return self.best_solution, objective_history, duration, temperature_history, self.stuck_count
 
     def get_neighbor_state(self, state: List[List[str]]) -> List[List[str]]:
         new_state = [list(container) for container in state]

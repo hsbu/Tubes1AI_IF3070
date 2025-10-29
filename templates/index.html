@@ -47,6 +47,15 @@
                         </div>
                         
                         <small>JSON file must contain "capacity" (int) and "items" (List or Dict).</small>
+                        
+                        <h3 style="margin-top: 2rem;">Genetic Algorithm Parameters</h3>
+                        <label for="ga_population">Population Size:</label>
+                        <input type="number" id="ga_population" name="ga_population" value="50" min="10" max="500" required>
+                        <small>Number of individuals in each generation (default: 50)</small>
+                        
+                        <label for="ga_generations" style="margin-top: 1rem;">Number of Generations:</label>
+                        <input type="number" id="ga_generations" name="ga_generations" value="100" min="10" max="1000" required>
+                        <small>Number of iterations to evolve (default: 100)</small>
                     </div>
                 </div>
 
@@ -58,6 +67,14 @@
                         
                         <label for="items_json" style="margin-top: 1.5rem;">Items (JSON format: <code>{"A": 25, "B": 35}</code>):</label>
                         <textarea id="items_json" name="items_json" placeholder='e.g., {"BRG001": 25, "BRG002": 35, "BRG003": 25}' required></textarea>
+                        
+                        <label style="margin-top: 1.5rem;">Initial State Method:</label>
+                        <input type="hidden" id="initial_method" name="initial_method" value="first_fit" required>
+                        <div class="button-group-vertical button-group-compact">
+                            <button type="button" class="button button-default button-compact method-btn active" data-method="first_fit">First Fit</button>
+                            <button type="button" class="button button-default button-compact method-btn" data-method="random">Random Initialization</button>
+                        </div>
+                        <small>All algorithms will use the same initial state based on this method.</small>
                     </div>
                 </div>
             </div>
@@ -114,6 +131,14 @@
                 .catch(err => {
                     alert('Gagal memuat data sampel: ' + err.message);
                 });
+        });
+
+        document.querySelectorAll('.method-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.method-btn').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('initial_method').value = this.getAttribute('data-method');
+            });
         });
     </script>
 </body>

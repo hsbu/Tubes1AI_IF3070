@@ -1,4 +1,5 @@
 import random
+import time
 from typing import List
 from .bin_packing_problem import BinPackingProblem
 
@@ -94,9 +95,22 @@ class GeneticAlgorithm:
             child[i], child[j] = child[j], child[i]
             return child
 
-    def run(self) -> tuple[List[List[str]], List[float]]:
-        population = self.generate_initial_population()
-        objective_history = []
+    def run(self, initial_state: List[List[str]] = None) -> tuple[List[List[str]], List[float], float, List[float], List[float]]:
+        start_time = time.time()
+        
+        if initial_state is None:
+            population = self.generate_initial_population()
+        else:
+            population = []
+            assignment = self.state_to_assignment(initial_state)
+            population.append(assignment)
+            for _ in range(self.population_size - 1):
+                random_state = self.problem.random_initialization()
+                random_assignment = self.state_to_assignment(random_state)
+                population.append(random_assignment)
+        
+        best_objective_history = []
+        avg_objective_history = []
         
         for generation in range(self.generations):
             elites = self.get_elites(population, self.elite_size)
@@ -120,14 +134,27 @@ class GeneticAlgorithm:
 
             population = elites + new_population
 
+            # Calculate best and average objective for this generation
             best = max(population, key=self.fitness)
             best_state = self.assignment_to_state(best)
             best_objective = self.problem.objective_function(best_state)
-            objective_history.append(best_objective)
+            best_objective_history.append(best_objective)
+            
+            # Calculate average objective
+            all_objectives = []
+            for individual in population:
+                state = self.assignment_to_state(individual)
+                obj = self.problem.objective_function(state)
+                all_objectives.append(obj)
+            avg_objective = sum(all_objectives) / len(all_objectives)
+            avg_objective_history.append(avg_objective)
             
             if generation % 10 == 0 or generation == self.generations - 1:
-                print(f"Generation {generation}: Best fitness = {self.fitness(best):.6f}, Bins = {len(best_state)}")
+                print(f"Generation {generation}: Best fitness = {self.fitness(best):.6f}, Bins = {len(best_state)}, Avg Objective = {avg_objective:.2f}")
 
         best = max(population, key=self.fitness)
         best_state = self.assignment_to_state(best)
-        return best_state, objective_history
+        
+        duration = time.time() - start_time
+        print(f"\nGenetic Algorithm Selesai, Best Bins: {len(best_state)}, Duration: {duration:.2f}s")
+        return best_state, best_objective_history, duration, avg_objective_history, best_objective_history

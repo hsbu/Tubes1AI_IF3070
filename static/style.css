@@ -266,6 +266,12 @@ button:hover {
   box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
 }
 
+.button-default.active {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  border-color: var(--primary-light);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+}
+
 .button-fill {
   width: 100%;
   padding: 1rem 1.5rem;
@@ -582,4 +588,12 @@ button:hover {
 .header-with-back h1 {
   margin-bottom: 0;
   flex: 1;
+}
+
+.method-btn {
+  margin-bottom: 0.9rem; /* jarak antar tombol */
+}
+
+.method-btn:last-child {
+  margin-bottom: 0; /* hilangkan margin di tombol terakhir */
 }

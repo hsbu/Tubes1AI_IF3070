@@ -8,11 +8,15 @@ class HillClimbing:
     def __init__(self, prob : BinPackingProblem):
         self.problem = prob
 
-    def steepest_ascent(self):
+    def steepest_ascent(self, initial_state: List[List[str]] = None):
         start_time = time.time()
-        cur_state = self.problem.random_initialization()
-        initial_state = cur_state.copy()
-        initial_state_objective = self.problem.objective_function(initial_state)
+        if initial_state is None:
+            cur_state = self.problem.random_initialization()
+        else:
+            cur_state = [list(c) for c in initial_state]
+        
+        initial_state_copy = [list(c) for c in cur_state]
+        initial_state_objective = self.problem.objective_function(initial_state_copy)
         cur_objective = self.problem.objective_function(cur_state)
         objective_history = [cur_objective]
         iterations = 0
@@ -52,12 +56,15 @@ class HillClimbing:
             else:
                 break
         duration = time.time() - start_time
-
-        return cur_state, objective_history
+        print(f"\nSteepest Ascent Hill Climbing Selesai, Best Bins: {len(cur_state)}, Duration: {duration:.2f}s")
+        return cur_state, objective_history, duration
     
-    def sideway(self, max_sideways: int = 50):
+    def sideway(self, max_sideways: int = 50, initial_state: List[List[str]] = None):
         start_time = time.time()
-        cur_state = [list(c) for c in self.problem.random_initialization()]
+        if initial_state is None:
+            cur_state = [list(c) for c in self.problem.random_initialization()]
+        else:
+            cur_state = [list(c) for c in initial_state]
         initial_state = [list(c) for c in cur_state]
         cur_objective = self.problem.objective_function(cur_state)
         objective_history = [cur_objective]
@@ -109,13 +116,18 @@ class HillClimbing:
                 break
 
         duration = time.time() - start_time
-        return cur_state, objective_history
+        print(f"\nSideway Hill Climbing Selesai, Best Bins: {len(cur_state)}, Duration: {duration:.2f}s")
+        return cur_state, objective_history, duration
     
-    def stochastic(self):
+    def stochastic(self, initial_state: List[List[str]] = None):
         MAX_ITERS = 1000
         start_time = time.time()
-        cur_state = self.problem.random_initialization()
-        initial_state = [list(c) for c in cur_state]
+        if initial_state is None:
+            cur_state = self.problem.random_initialization()
+        else:
+            cur_state = [list(c) for c in initial_state]
+        
+        initial_state_copy = [list(c) for c in cur_state]
         cur_objective = self.problem.objective_function(cur_state)
         objective_history = [cur_objective]
         iterations = 0
@@ -141,9 +153,10 @@ class HillClimbing:
 
         print(f"stop  iterasi tercapai: {MAX_ITERS}")
         duration = time.time() - start_time
-        return cur_state, objective_history
+        print(f"\nStochastic Hill Climbing Selesai, Best Bins: {len(cur_state)}, Duration: {duration:.2f}s")
+        return cur_state, objective_history, duration
     
-    def random_restart(self, max_restarts: int = 10):
+    def random_restart(self, max_restarts: int = 10, initial_state: List[List[str]] = None):
         best_state = None
         best_objective = float('inf')
         best_restart_idx = None
@@ -157,7 +170,10 @@ class HillClimbing:
             restart_done += 1
             
             start_time = time.time()
-            final_state, obj_history = self.steepest_ascent()
+            if i == 1 and initial_state is not None:
+                final_state, obj_history, _ = self.steepest_ascent(initial_state=initial_state)
+            else:
+                final_state, obj_history, _ = self.steepest_ascent()
             duration = time.time() - start_time
 
             final_obj = self.problem.objective_function(final_state)
@@ -180,7 +196,8 @@ class HillClimbing:
                 break
         
         print(f"\nBest found at restart {best_restart_idx} with objective {best_objective:.2f}")
-        return best_state, all_objective_history
+        print(f"Random Restart Hill Climbing Selesai, Total Duration: {tot_duration:.2f}s")
+        return best_state, all_objective_history, tot_duration
 
         
     def get_all_neighbors(self, state: List[List[str]]) -> List[List[List[str]]]:
