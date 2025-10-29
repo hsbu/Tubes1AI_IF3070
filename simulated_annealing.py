@@ -1,6 +1,6 @@
 import math
 import random
-from typing import List
+from typing import List, Tuple
 from bin_packing_problem import BinPackingProblem 
 
 class SimulatedAnnealing:
@@ -17,6 +17,10 @@ class SimulatedAnnealing:
         self.best_solution: List[List[str]] = []
         self.current_cost: float = float('inf')
         self.best_cost: float = float('inf')
+        
+        # Tracking metrics
+        self.acceptance_probabilities: List[Tuple[int, float]] = []  # Plot dengan format (iteration, e^(-ΔE/T))
+        self.stuck_count: int = 0  # Frekuensi stuck di local optima
 
     def run(self) -> List[List[str]]:
         # Inisialisasi State Awal
@@ -35,6 +39,10 @@ class SimulatedAnnealing:
         print(f"    Temperatur Awal: {self.initial_temperature:.4f}\n")
         
         current_temp = self.initial_temperature
+        
+        # Reset tracking metrics
+        self.acceptance_probabilities = []
+        self.stuck_count = 0
 
         # Loop Annealing
         print("Memulai iterasi")
@@ -48,8 +56,14 @@ class SimulatedAnnealing:
                 self.current_solution = neighbor_solution
                 self.current_cost = neighbor_cost
             elif random.uniform(0, 1) < math.exp(-cost_diff / current_temp):
+                acceptance_prob = math.exp(-cost_diff / current_temp)
+                self.acceptance_probabilities.append((i, acceptance_prob))
+                
                 self.current_solution = neighbor_solution
                 self.current_cost = neighbor_cost
+                self.stuck_count += 1   
+            else:
+                self.stuck_count += 1
                 
             if self.current_cost < self.best_cost:
                 self.best_solution = list(self.current_solution)
