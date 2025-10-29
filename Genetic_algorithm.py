@@ -3,13 +3,15 @@ from typing import List
 from bin_packing_problem import BinPackingProblem
 
 class GeneticAlgorithm:
-    def __init__(self, problem: BinPackingProblem, population_size: int = 4, generations: int = 100):
+    def __init__(self, problem: BinPackingProblem, population_size: int = 10, generations: int = 100):
         self.problem = problem
         self.population_size = population_size
         self.generations = generations
         self.mutation_rate = 0.8
-        self.crossover_rate = 0.6
-
+        self.crossover_rate = 0.01
+        self.elite_size = 1  
+        
+        
     # Fitness = 1 / (1 + h_value)
     def calculate_fitness(self, h_value: float) -> float:
         return 1 / (1 + h_value)
@@ -48,7 +50,7 @@ class GeneticAlgorithm:
     def select(self, population: List[List[int]]) -> List[List[int]]:
         fitness_values = [self.fitness(ind) for ind in population]
         total_fitness = sum(fitness_values)
-        probabilities = [f / total_fitness for f in fitness_values]
+        probabilities = [f / total_fitness for f in fitness_values] if total_fitness > 0 else [1.0/len(population)]*len(population)
         selected = []
         for _ in range(self.population_size):
             r = random.random()
@@ -60,6 +62,10 @@ class GeneticAlgorithm:
                     break
         return selected
 
+    def get_elites(self, population: List[List[int]], k: int) -> List[List[int]]:
+        k = max(0, min(k, len(population)))
+        return sorted(population, key=self.fitness, reverse=True)[:k]
+
     def crossover(self, parent1: List[int], parent2: List[int]) -> List[int]:
         if random.random() > self.crossover_rate:
             return parent1.copy()
@@ -70,10 +76,8 @@ class GeneticAlgorithm:
     def mutate(self, individual: List[int]) -> List[int]:
         if random.random() >= self.mutation_rate:
             return individual
-
         child = individual.copy()
         op = random.choice(["move", "swap"])
-
         if op == "move":
             i = random.randrange(len(child))
             existing_bins = set(child)
@@ -83,36 +87,41 @@ class GeneticAlgorithm:
             target_bin = random.choice(new_bin_candidates)
             child[i] = target_bin
             return child
-
-        else: 
+        else:
             if len(child) < 2:
                 return child
             i, j = random.sample(range(len(child)), 2)
             child[i], child[j] = child[j], child[i]
             return child
 
-
     def run(self) -> List[List[str]]:
         population = self.generate_initial_population()
         for generation in range(self.generations):
+            elites = self.get_elites(population, self.elite_size)
+
             selected_population = self.select(population)
+            offspring_needed = self.population_size - len(elites)
             new_population = []
-            for i in range(0, self.population_size, 2):
-                parent1 = selected_population[i]
-                parent2 = selected_population[min(i + 1, self.population_size - 1)]
-                child1 = self.crossover(parent1, parent2)
-                child2 = self.crossover(parent2, parent1)
-                new_population.extend([
-                    self.mutate(child1),
-                    self.mutate(child2)
-                ])
-            population = new_population[:self.population_size]
-            
-            #visualisasi sementara
+
+            i = 0
+            while len(new_population) < offspring_needed:
+                p1 = selected_population[i % len(selected_population)]
+                p2 = selected_population[(i + 1) % len(selected_population)]
+                i += 2
+                child1 = self.crossover(p1, p2)
+                child2 = self.crossover(p2, p1)
+                child1 = self.mutate(child1)
+                if len(new_population) + 1 < offspring_needed:
+                    child2 = self.mutate(child2)
+                    new_population.append(child2)
+                new_population.append(child1)
+
+            population = elites + new_population
+
             if generation % 10 == 0 or generation == self.generations - 1:
                 best = max(population, key=self.fitness)
                 print(f"Generation {generation}: Best fitness = {self.fitness(best):.6f}, Bins = {len(self.assignment_to_state(best))}")
-                
+
         best = max(population, key=self.fitness)
         best_state = self.assignment_to_state(best)
         return best_state
