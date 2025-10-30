@@ -6,10 +6,10 @@ import os
 import base64
 from io import BytesIO
 from flask import Flask, render_template, request, jsonify
-from src.algorithms.bin_packing_problem import BinPackingProblem
-from src.algorithms.simulated_annealing import SimulatedAnnealing
-from src.algorithms.Genetic_algorithm import GeneticAlgorithm
-from src.algorithms.Hill_climbing import HillClimbing
+from algorithms.bin_packing_problem import BinPackingProblem
+from algorithms.simulated_annealing import SimulatedAnnealing
+from algorithms.Genetic_algorithm import GeneticAlgorithm
+from algorithms.Hill_climbing import HillClimbing
 
 app = Flask(__name__)
 
