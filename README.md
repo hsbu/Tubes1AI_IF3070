@@ -1,13 +1,13 @@
-# Tubes1AI_IF3070 — Bin Packing Problem
+# Tubes1AI_IF3070 - Bin Packing Problem
 
 Repository ini berisi implementasi beberapa algoritma optimisasi untuk menyelesaikan Bin Packing Problem, beserta UI web sederhana untuk menjalankan dan membandingkannya.
 
 Ringkasan:
 - Implementasi algoritma di `src/algorithms/`:
-  - `bin_packing_problem.py` — definisi problem dan inisialisasi
-  - `Genetic_algorithm.py` — Genetic Algorithm
-  - `simulated_annealing.py` — Simulated Annealing
-  - `Hill_climbing.py` — Hill Climbing (steepest ascent, random restart, sideway, stochastic)
+  - `bin_packing_problem.py` - definisi problem dan inisialisasi
+  - `Genetic_algorithm.py` - Genetic Algorithm
+  - `simulated_annealing.py` - Simulated Annealing
+  - `Hill_climbing.py` - Hill Climbing (steepest ascent, random restart, sideway, stochastic)
 - Aplikasi web untuk eksperimen dan visualisasi: `run_web.py` (Flask) dengan template di `templates/` dan aset di `static/`.
 - File contoh input: `sample_data.json`.
 
