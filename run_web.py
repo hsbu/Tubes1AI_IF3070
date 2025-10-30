@@ -168,10 +168,11 @@ def run_algorithms():
         sthc_plot = create_plot_base64(stochastic_history, '#9b59b6', 'Stochastic HC: Objective vs Iteration')
         rhc_plot = create_plot_base64(random_restart_history, '#1abc9c', 'Random Restart HC: Objective vs Iteration')
         
+        initial_method_name = "First Fit" if initial_method == 'first_fit' else "Random Initialization"
 
         stats_list = [
             {
-                "name": "First Fit (Awal)",
+                "name": f"{initial_method_name} (Initial State)",
                 "bins": len(shared_initial_state),
                 "cost": f"{initial_cost:.2f}",
                 "improvement": f"0.00"
@@ -248,7 +249,8 @@ def run_algorithms():
             "sdhc_iterations": len(sideway_history) - 1,
             "sthc_iterations": len(stochastic_history) - 1,
             "rhc_restarts": rhc_max_restarts,
-            "rhc_total_iterations": len(random_restart_history) -1
+            "rhc_total_iterations": len(random_restart_history) - 1,
+            "initial_method_name": initial_method_name
         }
         
         return render_template('results.html', results=results_data)
