@@ -75,7 +75,7 @@ Aplikasi akan berjalan pada http://127.0.0.1:5001/. Buka alamat tersebut di brow
   - Random Restart Hill Climbing
   - Fungsi plotting menyimpan gambar sebagai base64 supaya langsung dapat ditampilkan di HTML.
 
-## Pembagian Tugas (template)
+## Pembagian Tugas
 | **Tugas** | **Penanggung Jawab** | **NIM** |
 |------------|------------------------|----------|
 | Desain model permasalahan dan implementasi objective function | Semua Anggota | 18223014, 18223018, 18223096 |
