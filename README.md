@@ -1,4 +1,4 @@
-# Tubes1AI_IF3070 — Bin Packing Problem
+# Tubes1AI_IF3070 - Bin Packing Problem
 
 Repository ini berisi implementasi beberapa algoritma optimisasi untuk menyelesaikan Bin Packing Problem, beserta UI web sederhana untuk menjalankan dan membandingkannya.
 
