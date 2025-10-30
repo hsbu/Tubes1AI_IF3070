@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hasil Optimasi</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .stats-card {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            margin-bottom: 2rem;
+        }
+        .tab-content h3 {
+            margin-top: 2rem;
+            margin-bottom: 1.5rem;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -46,7 +56,7 @@
                 </tbody>
             </table>
 
-            <h2>Initial State</h2>
+            <h3>Initial State</h3>
             <div class="solution-container">
                 {% for bin in results.initial %}
                 <div class="bin-box">
@@ -62,7 +72,23 @@
         <div id="sa" class="tab-content">
             <h2>Simulated Annealing</h2>
             
-            <h3 style="margin-top: 30px;">Final State</h3>
+            <h3>Algorithm Stats</h3>
+            <div class="data-info stats-card">
+                <div class="info-item">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">{{ results.sa_duration }} seconds</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Iterations Count</span>
+                    <span class="info-value">{{ results.sa_iterations }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Stuck Frequency (Local Optima)</span>
+                    <span class="info-value">{{ results.sa_stuck_count }} times</span>
+                </div>
+            </div>
+            
+            <h3>Final State</h3>
             <div class="solution-container">
                 {% for bin in results.sa %}
                 <div class="bin-box">
@@ -73,26 +99,36 @@
                 </div>
                 {% endfor %}
             </div>
-            
-            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
+
+            <h3>Convergence Plots</h3>
             <div style="text-align: center; margin: 20px 0;">
                 <img src="{{ results.sa_plot }}" alt="SA Objective" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
-            
-            <h3 style="margin-top: 30px;">Temperature (e^(-ΔE/T)) vs Iteration</h3>
             <div style="text-align: center; margin: 20px 0;">
                 <img src="{{ results.sa_temp_plot }}" alt="SA Temperature" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
-            
-            <h3 style="margin-top: 30px;">Stuck Frequency (Local Optima)</h3>
-            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.sa_stuck_count }} times</strong></p>
-            
-            <h3 style="margin-top: 30px;">Duration</h3>
-            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.sa_duration }} seconds</strong></p>
         </div>
 
         <div id="ga" class="tab-content">
-            <h3 style="margin-top: 30px;">Final State</h3>
+            <h2>Genetic Algorithm</h2>
+
+            <h3>Algorithm Stats</h3>
+            <div class="data-info stats-card">
+                <div class="info-item">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">{{ results.ga_duration }} seconds</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Generations Count</span>
+                    <span class="info-value">{{ results.ga_generations }}</span>
+                </div>
+                 <div class="info-item">
+                    <span class="info-label">Populations</span>
+                    <span class="info-value">{{ results.ga_population }}</span>
+                </div>
+            </div>
+
+            <h3>Final State</h3>
             <div class="solution-container">
                 {% for bin in results.ga %}
                 <div class="bin-box">
@@ -103,20 +139,29 @@
                 </div>
                 {% endfor %}
             </div>
-            
-            <h3 style="margin-top: 30px;">Best and Average Objective vs Generation</h3>
+
+            <h3>Convergence Plot</h3>
             <div style="text-align: center; margin: 20px 0;">
                 <img src="{{ results.ga_plot }}" alt="GA Convergence" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
-            
-            <h3 style="margin-top: 30px;">Duration</h3>
-            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.ga_duration }} seconds</strong></p>
         </div>
 
         <div id="shc" class="tab-content">
             <h2>Steepest Ascent Hill Climbing</h2>
             
-            <h3 style="margin-top: 30px;">Final State</h3>
+            <h3>Algorithm Stats</h3>
+            <div class="data-info stats-card">
+                <div class="info-item">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">{{ results.shc_duration }} seconds</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Iterations Count</span>
+                    <span class="info-value">{{ results.shc_iterations }}</span>
+                </div>
+            </div>
+            
+            <h3>Final State</h3>
             <div class="solution-container">
                 {% for bin in results.shc %}
                 <div class="bin-box">
@@ -127,20 +172,29 @@
                 </div>
                 {% endfor %}
             </div>
-            
-            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
+
+            <h3>Convergence Plot</h3>
             <div style="text-align: center; margin: 20px 0;">
                 <img src="{{ results.shc_plot }}" alt="Steepest HC" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
-            
-            <h3 style="margin-top: 30px;">Duration</h3>
-            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.shc_duration }} seconds</strong></p>
         </div>
 
         <div id="sdhc" class="tab-content">
             <h2>Sideway Hill Climbing</h2>
             
-            <h3 style="margin-top: 30px;">Final State</h3>
+            <h3>Algorithm Stats</h3>
+            <div class="data-info stats-card">
+                <div class="info-item">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">{{ results.sdhc_duration }} seconds</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Iterations Count</span>
+                    <span class="info-value">{{ results.sdhc_iterations }}</span>
+                </div>
+            </div>
+
+            <h3>Final State</h3>
             <div class="solution-container">
                 {% for bin in results.sdhc %}
                 <div class="bin-box">
@@ -151,20 +205,29 @@
                 </div>
                 {% endfor %}
             </div>
-            
-            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
+
+            <h3>Convergence Plot</h3>
             <div style="text-align: center; margin: 20px 0;">
                 <img src="{{ results.sdhc_plot }}" alt="Sideways HC" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
-            
-            <h3 style="margin-top: 30px;">Duration</h3>
-            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.sdhc_duration }} seconds</strong></p>
         </div>
 
         <div id="sthc" class="tab-content">
             <h2>Stochastic Hill Climbing</h2>
             
-            <h3 style="margin-top: 30px;">Final State</h3>
+            <h3>Algorithm Stats</h3>
+            <div class="data-info stats-card">
+                <div class="info-item">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">{{ results.sthc_duration }} seconds</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Iterations Count</span>
+                    <span class="info-value">{{ results.sthc_iterations }}</span>
+                </div>
+            </div>
+
+            <h3>Final State</h3>
             <div class="solution-container">
                 {% for bin in results.sthc %}
                 <div class="bin-box">
@@ -175,20 +238,33 @@
                 </div>
                 {% endfor %}
             </div>
-            
-            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
+
+            <h3>Convergence Plot</h3>
             <div style="text-align: center; margin: 20px 0;">
                 <img src="{{ results.sthc_plot }}" alt="Stochastic HC" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
-            
-            <h3 style="margin-top: 30px;">Duration</h3>
-            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.sthc_duration }} seconds</strong></p>
         </div>
 
         <div id="rhc" class="tab-content">
             <h2>Random Restart Hill Climbing</h2>
             
-            <h3 style="margin-top: 30px;">Final State</h3>
+            <h3>Algorithm Stats</h3>
+            <div class="data-info stats-card">
+                <div class="info-item">
+                    <span class="info-label">Duration</span>
+                    <span class="info-value">{{ results.rhc_duration }} seconds</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Restarts Count</span>
+                    <span class="info-value">{{ results.rhc_restarts }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Total Iterations</span>
+                    <span class="info-value">{{ results.rhc_total_iterations }}</span>
+                </div>
+            </div>
+            
+            <h3>Final State</h3>
             <div class="solution-container">
                 {% for bin in results.rhc %}
                 <div class="bin-box">
@@ -199,14 +275,11 @@
                 </div>
                 {% endfor %}
             </div>
-            
-            <h3 style="margin-top: 30px;">Objective Function vs Iteration</h3>
+
+            <h3>Convergence Plot</h3>
             <div style="text-align: center; margin: 20px 0;">
                 <img src="{{ results.rhc_plot }}" alt="Random Restart HC" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             </div>
-            
-            <h3 style="margin-top: 30px;">Duration</h3>
-            <p style="text-align: center; font-size: 1.2em; color: var(--accent-light);"><strong>{{ results.rhc_duration }} seconds</strong></p>
         </div>
 
     </div>

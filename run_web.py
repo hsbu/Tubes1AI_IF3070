@@ -129,7 +129,8 @@ def run_algorithms():
         initial_cost = problem.objective_function(shared_initial_state)
         
         # Simulated Annealing - returns: solution, objective_history, duration, temperature_history, stuck_count
-        sa = SimulatedAnnealing(problem, max_iterations=500, cooling_rate=0.993)
+        sa_max_iterations = 5000
+        sa = SimulatedAnnealing(problem, max_iterations=sa_max_iterations, cooling_rate=0.995)
         sa_solution, sa_history, sa_duration, sa_temp_history, sa_stuck_count = sa.run(initial_state=shared_initial_state)
         sa_cost = problem.objective_function(sa_solution)
         
@@ -148,7 +149,8 @@ def run_algorithms():
         stochastic_solution, stochastic_history, stochastic_duration = hc.stochastic(initial_state=shared_initial_state)
         stochastic_cost = problem.objective_function(stochastic_solution)
         
-        random_restart_solution, random_restart_history, random_restart_duration = hc.random_restart(max_restarts=10, initial_state=shared_initial_state)
+        rhc_max_restarts = 10;
+        random_restart_solution, random_restart_history, random_restart_duration = hc.random_restart(max_restarts=rhc_max_restarts, initial_state=shared_initial_state)
         random_restart_cost = problem.objective_function(random_restart_solution)
         
         plt.style.use('seaborn-v0_8-darkgrid')
@@ -215,12 +217,14 @@ def run_algorithms():
         results_data = {
             "stats_list": stats_list,
             "initial": helper_format_solution(problem, shared_initial_state),
+            
             "sa": helper_format_solution(problem, sa_solution),
             "ga": helper_format_solution(problem, ga_solution),
             "shc": helper_format_solution(problem, hc_solution),
             "sdhc": helper_format_solution(problem, sideway_solution),
             "sthc": helper_format_solution(problem, stochastic_solution),
             "rhc": helper_format_solution(problem, random_restart_solution),
+            
             "sa_plot": sa_plot,
             "sa_temp_plot": sa_temp_plot,
             "sa_stuck_count": sa_stuck_count,
@@ -229,14 +233,22 @@ def run_algorithms():
             "sdhc_plot": sdhc_plot,
             "sthc_plot": sthc_plot,
             "rhc_plot": rhc_plot,
+            
             "sa_duration": f"{sa_duration:.2f}",
             "ga_duration": f"{ga_duration:.2f}",
             "shc_duration": f"{hc_duration:.2f}",
             "sdhc_duration": f"{sideway_duration:.2f}",
             "sthc_duration": f"{stochastic_duration:.2f}",
             "rhc_duration": f"{random_restart_duration:.2f}",
+            
+            "sa_iterations": sa_max_iterations,
             "ga_population": ga_population,
-            "ga_generations": ga_generations
+            "ga_generations": ga_generations,
+            "shc_iterations": len(hc_history) - 1, 
+            "sdhc_iterations": len(sideway_history) - 1,
+            "sthc_iterations": len(stochastic_history) - 1,
+            "rhc_restarts": rhc_max_restarts,
+            "rhc_total_iterations": len(random_restart_history) -1
         }
         
         return render_template('results.html', results=results_data)
