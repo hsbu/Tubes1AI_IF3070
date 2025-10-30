@@ -72,3 +72,10 @@ class BinPackingProblem:
                 containers.append([item_id])
         
         return containers
+    
+    def one_bin_per_item_initialization(self) -> List[List[str]]:
+        containers = []
+        for item_id in self.barang_dict.keys():
+            containers.append([item_id])
+        
+        return containers

@@ -14,7 +14,7 @@ class GeneticAlgorithm:
         self.population_size = population_size
         self.generations = generations
 
-        self.mutation_rate = 0.01
+        self.mutation_rate = 0.5
         self.crossover_rate = 0.8
         self.elite_size = 1
         self.tournament_size = 3  
@@ -28,10 +28,15 @@ class GeneticAlgorithm:
         h_value = self.problem.objective_function(state)
         return self.calculate_fitness(h_value)
 
-    def generate_initial_population(self) -> List[List[int]]:
+    def generate_initial_population(self, method: str = 'random') -> List[List[int]]:
         population = []
         for _ in range(self.population_size):
-            state = self.problem.random_initialization()
+            if method == 'first_fit':
+                state = self.problem.first_fit_initialization()
+            elif method == 'one_bin_per_item':
+                state = self.problem.one_bin_per_item_initialization()
+            else:  # random
+                state = self.problem.random_initialization()
             assignment = self.state_to_assignment(state)
             population.append(assignment)
         return population
@@ -95,19 +100,10 @@ class GeneticAlgorithm:
             child[i], child[j] = child[j], child[i]
             return child
 
-    def run(self, initial_state: List[List[str]] = None) -> tuple[List[List[str]], List[float], float, List[float], List[float]]:
+    def run(self, initialization_method: str = 'random') -> tuple[List[List[str]], List[float], float, List[float], List[float]]:
         start_time = time.time()
         
-        if initial_state is None:
-            population = self.generate_initial_population()
-        else:
-            population = []
-            assignment = self.state_to_assignment(initial_state)
-            population.append(assignment)
-            for _ in range(self.population_size - 1):
-                random_state = self.problem.random_initialization()
-                random_assignment = self.state_to_assignment(random_state)
-                population.append(random_assignment)
+        population = self.generate_initial_population(method=initialization_method)
         
         best_objective_history = []
         avg_objective_history = []

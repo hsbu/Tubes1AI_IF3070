@@ -109,7 +109,6 @@ def run_algorithms():
         items_json_str = request.form['items_json']
         initial_method = request.form.get('initial_method', 'first_fit')
         
-        # Get Genetic Algorithm parameters from form
         ga_population = int(request.form.get('ga_population', 50))
         ga_generations = int(request.form.get('ga_generations', 100))
 
@@ -123,20 +122,21 @@ def run_algorithms():
 
         if initial_method == 'first_fit':
             shared_initial_state = problem.first_fit_initialization()
+        elif initial_method == 'one_bin_per_item':
+            shared_initial_state = problem.one_bin_per_item_initialization()
         else:
             shared_initial_state = problem.random_initialization()
         
         initial_cost = problem.objective_function(shared_initial_state)
         
-        # Simulated Annealing - returns: solution, objective_history, duration, temperature_history, stuck_count
         sa_max_iterations = 5000
         sa = SimulatedAnnealing(problem, max_iterations=sa_max_iterations, cooling_rate=0.995)
         sa_solution, sa_history, sa_duration, sa_temp_history, sa_stuck_count = sa.run(initial_state=shared_initial_state)
         sa_cost = problem.objective_function(sa_solution)
         
-        # Genetic Algorithm - returns: solution, best_history, duration, avg_history, best_history (duplicate)
+
         ga = GeneticAlgorithm(problem, generations=ga_generations, population_size=ga_population)
-        ga_solution, ga_best_history, ga_duration, ga_avg_history, _ = ga.run(initial_state=shared_initial_state)
+        ga_solution, ga_best_history, ga_duration, ga_avg_history, _ = ga.run(initialization_method=initial_method)
         ga_cost = problem.objective_function(ga_solution)
         
         hc = HillClimbing(problem)
@@ -149,26 +149,28 @@ def run_algorithms():
         stochastic_solution, stochastic_history, stochastic_duration = hc.stochastic(initial_state=shared_initial_state)
         stochastic_cost = problem.objective_function(stochastic_solution)
         
-        rhc_max_restarts = 10;
+        rhc_max_restarts = 30
         random_restart_solution, random_restart_history, random_restart_duration = hc.random_restart(max_restarts=rhc_max_restarts, initial_state=shared_initial_state)
         random_restart_cost = problem.objective_function(random_restart_solution)
         
         plt.style.use('seaborn-v0_8-darkgrid')
         
-        # Create plots for Simulated Annealing (objective + temperature)
         sa_plot = create_plot_base64(sa_history, '#e74c3c', 'SA: Objective Function vs Iteration')
         sa_temp_plot = create_temperature_plot_base64(sa_temp_history, '#e67e22', 'SA: Temperature vs Iteration')
         
-        # Create plot for Genetic Algorithm (best + average)
         ga_plot = create_ga_plot_base64(ga_best_history, ga_avg_history, 'GA: Best and Average Objective vs Generation')
         
-        # Create plots for Hill Climbing variants
         shc_plot = create_plot_base64(hc_history, '#2ecc71', 'Steepest Ascent HC: Objective vs Iteration')
         sdhc_plot = create_plot_base64(sideway_history, '#f39c12', 'Sideways HC: Objective vs Iteration')
         sthc_plot = create_plot_base64(stochastic_history, '#9b59b6', 'Stochastic HC: Objective vs Iteration')
         rhc_plot = create_plot_base64(random_restart_history, '#1abc9c', 'Random Restart HC: Objective vs Iteration')
         
-        initial_method_name = "First Fit" if initial_method == 'first_fit' else "Random Initialization"
+        if initial_method == 'first_fit':
+            initial_method_name = "First Fit"
+        elif initial_method == 'one_bin_per_item':
+            initial_method_name = "One Bin Per Item"
+        else:
+            initial_method_name = "Random Initialization"
 
         stats_list = [
             {
