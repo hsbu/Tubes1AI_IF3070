@@ -165,6 +165,7 @@ class HillClimbing:
         restart_done = 0
         restart_detail = []
         all_objective_history = []
+        iterations_per_restart = []  
 
         for i in range(1, max_restarts + 1):
             restart_done += 1
@@ -177,14 +178,20 @@ class HillClimbing:
             duration = time.time() - start_time
 
             final_obj = self.problem.objective_function(final_state)
+            
+            restart_iterations = len(obj_history) - 1
+            iterations_per_restart.append(restart_iterations)
 
             restart_detail.append((i, final_obj, duration))
             tot_duration += duration
             
-            all_objective_history.extend(obj_history)
+            if i == 1:
+                all_objective_history.extend(obj_history)
+            else:
+                all_objective_history.extend(obj_history[1:])  
 
             if i == 1 or i == max_restarts or i % 2 == 0:
-                print(f"Restart {i}/{max_restarts}: objective = {final_obj:.2f}, duration = {duration:.2f}s")
+                print(f"Restart {i}/{max_restarts}: objective = {final_obj:.2f}, iterations = {restart_iterations}, duration = {duration:.2f}s")
 
             if final_obj < best_objective:
                 best_objective = final_obj
@@ -197,7 +204,7 @@ class HillClimbing:
         
         print(f"\nBest found at restart {best_restart_idx} with objective {best_objective:.2f}")
         print(f"Random Restart Hill Climbing Selesai, Total Duration: {tot_duration:.2f}s")
-        return best_state, all_objective_history, tot_duration
+        return best_state, all_objective_history, tot_duration, iterations_per_restart
 
         
     def get_all_neighbors(self, state: List[List[str]]) -> List[List[List[str]]]:

@@ -264,6 +264,16 @@
                 </div>
             </div>
             
+            <h3>Iterations per Restart</h3>
+            <div class="data-info" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                {% for iterations in results.rhc_iterations_per_restart %}
+                <div class="info-item">
+                    <span class="info-label">Restart {{ loop.index }}</span>
+                    <span class="info-value">{{ iterations }} iterations</span>
+                </div>
+                {% endfor %}
+            </div>
+            
             <h3>Final State</h3>
             <div class="solution-container">
                 {% for bin in results.rhc %}

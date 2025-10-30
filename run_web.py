@@ -150,7 +150,7 @@ def run_algorithms():
         stochastic_cost = problem.objective_function(stochastic_solution)
         
         rhc_max_restarts = 30
-        random_restart_solution, random_restart_history, random_restart_duration = hc.random_restart(max_restarts=rhc_max_restarts, initial_state=shared_initial_state)
+        random_restart_solution, random_restart_history, random_restart_duration, rhc_iterations_per_restart = hc.random_restart(max_restarts=rhc_max_restarts, initial_state=shared_initial_state)
         random_restart_cost = problem.objective_function(random_restart_solution)
         
         plt.style.use('seaborn-v0_8-darkgrid')
@@ -252,6 +252,7 @@ def run_algorithms():
             "sthc_iterations": len(stochastic_history) - 1,
             "rhc_restarts": rhc_max_restarts,
             "rhc_total_iterations": len(random_restart_history) - 1,
+            "rhc_iterations_per_restart": rhc_iterations_per_restart,
             "initial_method_name": initial_method_name
         }
         
